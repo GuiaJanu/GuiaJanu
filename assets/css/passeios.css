@@ -96,7 +96,7 @@ a:hover {
     position: relative;
     z-index: 2;
     text-align: center;
-    padding: 550px 20px 0 20px;
+    padding: 400px 20px 0 20px;
 }
 
 .main-content .hero-section .titulo-passeio h1 {
@@ -332,6 +332,7 @@ wave-separator-component {
     .main-content .hero-section .titulo-passeio h1 {
         font-size: 7vw;
         letter-spacing: 0.10em;
+        
     }
 }
 
