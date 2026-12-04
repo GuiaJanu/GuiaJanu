@@ -56,6 +56,33 @@ a:hover {
     z-index: 1;
 }
 
+.hero-title-container {
+    position: absolute;
+    top: 75%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    text-align: center;
+    z-index: 5;
+    pointer-events: none;
+    padding: 0 20px;
+}
+
+.hero-title-discover {
+    font-family: 'Rye', serif;
+    font-size: 4vw;
+    line-height: 1.2;
+    letter-spacing: 0.45em;
+    color: #ffffff;
+    text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.45);
+    margin: 0;
+}
+
+.titulo-apresentacao {
+    font-family: 'Rye', serif;
+    font-weight: 400;
+}
+
 /* =========================================
    5. SEÇÕES DE CONTEÚDO
 ========================================= */
@@ -64,14 +91,10 @@ a:hover {
     width: 100%;
     min-height: 90vh;
     height: auto;
-    padding: 60px 20px 150px; /* Top; Right; Bottom; Left */
-    /* display: flex; */
-    /* flex-direction: column; */
-    /* justify-content: center; */
-    /* align-items: center; */
-    /* gap: 40px; */
+    padding: 60px 20px 150px;
 }
 
+/* .discover-section { background-color: #084222; } */
 .discover-section { background-color: #084222; }
 .plan-section { background-color: #8f2317; }
 
@@ -177,6 +200,11 @@ details[open] .icone-seta { transform: rotate(180deg); }
         min-height: 260px;
     }
 
+    .hero-title-discover {
+        font-size: 7vw;
+        letter-spacing: 0.20em;
+    }
+
     .discover-section,
     .plan-section {
         padding: 50px 20px 80px;
@@ -231,6 +259,13 @@ details[open] .icone-seta { transform: rotate(180deg); }
         padding: 12px 20px;
         height: auto;
         /* border-radius: 14px; */
+    }
+}
+
+@media (max-width: 374px) {
+    .hero-title-discover {
+        font-size: 8vw;
+        letter-spacing: 0.12em;
     }
 }
 
