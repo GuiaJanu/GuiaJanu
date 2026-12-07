@@ -138,15 +138,21 @@
     <!-- SEÇÃO DE VÍDEO -->
     <section class="section-azul">
       <div class="conteudo-limitado video-container">
-        <h2>Conheça em vídeo</h2>
+        <h2>Conheça em vídeo do Canal Sertões Gerais*</h2>
 
         <div class="video-wrapper">
-          <iframe src="https://drive.google.com/file/d/1q-dW2XwBHKbgNusMeUbbCnXQHv-2C3Fo/preview"
-            title="Vídeo da Casa da Memória"
-            allow="autoplay; fullscreen"
-            allowfullscreen>
-          </iframe>
+          <div id="video-sertoes-player"></div>
         </div>
+
+        <div class="video-indicadores" aria-label="Indicadores de vídeo">
+          <button type="button" class="video-dot active" aria-label="Ir para Parte 1" aria-current="true" data-index="0"></button>
+          <button type="button" class="video-dot" aria-label="Ir para Parte 2" aria-current="false" data-index="1"></button>
+          <button type="button" class="video-dot" aria-label="Ir para Parte 3" aria-current="false" data-index="2"></button>
+        </div>
+
+        <p style="font-size: 0.9em; margin-top: 10px; text-align: right; margin-right: 105px; opacity: 0.9;">
+          *Produção externa e independente do Guia Janu.
+        </p>
       </div>
     </section>
 
@@ -208,6 +214,140 @@
       });
 
       atualizarCarrossel();
+    }
+  </script>
+
+  <script>
+    const sertoesVideos = [
+      { id: 'j1WlDBzLs0o', title: 'Casa da Memória - Parte 1 (Canal Sertões Gerais)' },
+      { id: 'Zd1GzDsICys', title: 'Casa da Memória - Parte 2 (Canal Sertões Gerais)' },
+      { id: 'NAUGiJ0gItE', title: 'Casa da Memória - Parte 3 (Canal Sertões Gerais)' }
+    ];
+
+    const videoDots = document.querySelectorAll('.video-dot');
+
+    let currentVideoIndex = 0;
+    let sertoesPlayer = null;
+    let playerReady = false;
+    let wasPlaying = false;
+    let isAdvancing = false;
+
+    function atualizarIndicadores() {
+      videoDots.forEach((dot, i) => {
+        const isActive = i === currentVideoIndex;
+        dot.classList.toggle('active', isActive);
+        dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+      });
+    }
+
+    function trocarVideo(index, autoPlay) {
+      if (sertoesVideos.length === 0) return;
+
+      currentVideoIndex = (index + sertoesVideos.length) % sertoesVideos.length;
+      const video = sertoesVideos[currentVideoIndex];
+      atualizarIndicadores();
+
+      if (sertoesPlayer && playerReady) {
+        isAdvancing = true;
+        const iframe = sertoesPlayer.getIframe();
+        if (iframe) iframe.title = video.title;
+
+        if (autoPlay) {
+          sertoesPlayer.loadVideoById(video.id);
+        } else {
+          sertoesPlayer.cueVideoById(video.id);
+        }
+        setTimeout(() => { isAdvancing = false; }, 1000);
+      } else {
+        const fallbackIframe = document.getElementById('video-sertoes-iframe');
+        if (fallbackIframe) {
+          fallbackIframe.src = `https://www.youtube.com/embed/${video.id}?rel=0&playsinline=1`;
+          fallbackIframe.title = video.title;
+        }
+      }
+    }
+
+    function avancarAoEncerrar() {
+      if (isAdvancing) return;
+      isAdvancing = true;
+      setTimeout(() => {
+        trocarVideo(currentVideoIndex + 1, true);
+      }, 150);
+    }
+
+    function initSertoesPlayer() {
+      if (sertoesPlayer || !window.YT || !window.YT.Player) return;
+
+      const playerVars = {
+        rel: 0,
+        playsinline: 1,
+        enablejsapi: 1
+      };
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        playerVars.origin = window.location.origin;
+      }
+
+      sertoesPlayer = new YT.Player('video-sertoes-player', {
+        width: '100%',
+        height: '100%',
+        videoId: sertoesVideos[currentVideoIndex].id,
+        playerVars: playerVars,
+        events: {
+          onReady: function (event) {
+            playerReady = true;
+            const iframe = event.target.getIframe();
+            if (iframe) {
+              iframe.title = sertoesVideos[currentVideoIndex].title;
+            }
+          },
+          onStateChange: function (event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+              wasPlaying = true;
+              isAdvancing = false;
+            } else if (event.data === YT.PlayerState.BUFFERING || event.data === YT.PlayerState.CUED) {
+              isAdvancing = false;
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              wasPlaying = false;
+              isAdvancing = false;
+            } else if (event.data === YT.PlayerState.ENDED) {
+              wasPlaying = false;
+              avancarAoEncerrar();
+            }
+          }
+        }
+      });
+
+      setInterval(() => {
+        if (sertoesPlayer && playerReady && typeof sertoesPlayer.getPlayerState === 'function') {
+          if (sertoesPlayer.getPlayerState() === YT.PlayerState.ENDED) {
+            avancarAoEncerrar();
+          }
+        }
+      }, 500);
+    }
+
+    window.onYouTubeIframeAPIReady = initSertoesPlayer;
+
+    videoDots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        trocarVideo(i, wasPlaying);
+      });
+    });
+
+    if (window.YT && window.YT.Player) {
+      initSertoesPlayer();
+    } else {
+      const ytScript = document.createElement('script');
+      ytScript.src = 'https://www.youtube.com/iframe_api';
+      ytScript.async = true;
+      ytScript.onerror = function () {
+        const container = document.getElementById('video-sertoes-player');
+        if (container) {
+          const video = sertoesVideos[currentVideoIndex];
+          container.outerHTML = `<iframe id="video-sertoes-iframe" src="https://www.youtube.com/embed/${video.id}?rel=0&playsinline=1" title="${video.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        }
+      };
+      document.body.appendChild(ytScript);
     }
   </script>
 
