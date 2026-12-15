@@ -593,10 +593,10 @@ input[type=range]::-webkit-slider-thumb {
 }
 
 .text-below-video p {
-  font-size: 0.9em;
-  margin-top: 10px;
-  text-align: right;
-  margin-right: 105px;
+  font-size: 0.9em; 
+  margin-top: 10px; 
+  text-align: right; 
+  margin-right: 105px; 
   opacity: 0.9;
 }
 
